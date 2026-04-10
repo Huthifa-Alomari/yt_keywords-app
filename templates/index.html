@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>YouTube Keywords Extractor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+
+  <body>
+    <div class="glow"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading" id="loading">
+      <div class="panel">
+        <div class="row">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="spinner"></div>
+            <div>
+              <p class="msg">جارٍ المعالجة…</p>
+              <p class="sub">إذا طولت، اضغط Stop لإلغاء الطلب.</p>
+            </div>
+          </div>
+          <button class="btn danger" id="stopBtn" type="button">Stop</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="header">
+        <div class="brand">YT Keywords</div>
+        <div class="badge">🎨 واجهة جديدة + زر Stop</div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="hero">
+            <div>
+              <h1>Extract keywords<br/>بشكل مرتب</h1>
+              <div class="subtitle">حط رابط يوتيوب، وإذا فشل الجلب التلقائي الصق الـ Transcript يدويًا.</div>
+            </div>
+          </div>
+
+          {% if error %}
+            <div class="alert error">{{ error }}</div>
+          {% endif %}
+          {% if info %}
+            <div class="alert info">{{ info }}</div>
+          {% endif %}
+
+          <form id="genForm" method="post" action="/generate" class="form">
+            <div class="grid">
+              <div>
+                <label>رابط يوتيوب (أو Video ID)</label>
+                <input type="text" name="url" placeholder="https://www.youtube.com/watch?v=..." value="{{ url }}" />
+
+                <label>Transcript (اختياري) — الصق الترجمة هنا لو فشل الجلب التلقائي</label>
+                <textarea name="transcript_text" placeholder="Paste transcript here...">{{ transcript_text }}</textarea>
+              </div>
+
+              <div>
+                <label>عدد الكلمات (10 - 500)</label>
+                <input type="number" name="top_n" min="10" max="500" value="{{ top_n }}" />
+
+                <div class="actions" style="flex-direction:column; margin-top:14px;">
+                  <button class="btn primary" id="generateBtn" type="submit">Generate</button>
+                  <button class="btn secondary" id="softStopBtn" type="button" disabled>Stop</button>
+                </div>
+
+                <div class="subtitle" style="margin-top:12px;">
+                  ملاحظة: Stop يوقف الطلب عند المتصفح (إلغاء الانتظار).
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="footer-note">127.0.0.1:5000 — محليًا على جهازك</div>
+    </div>
+
+    <script>
+      const form = document.getElementById("genForm");
+      const loading = document.getElementById("loading");
+      const stopBtn = document.getElementById("stopBtn");
+      const softStopBtn = document.getElementById("softStopBtn");
+      const generateBtn = document.getElementById("generateBtn");
+
+      let controller = null;
+
+      function setBusy(isBusy){
+        loading.style.display = isBusy ? "flex" : "none";
+        generateBtn.disabled = isBusy;
+        softStopBtn.disabled = !isBusy;
+      }
+
+      function abortRequest(){
+        if (controller) controller.abort();
+      }
+
+      stopBtn.addEventListener("click", abortRequest);
+      softStopBtn.addEventListener("click", abortRequest);
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        controller = new AbortController();
+        setBusy(true);
+
+        try{
+          const fd = new FormData(form);
+          const res = await fetch("/generate", {
+            method: "POST",
+            body: fd,
+            signal: controller.signal
+          });
+
+          const html = await res.text();
+
+          // استبدل الصفحة بنتيجة السيرفر
+          document.open();
+          document.write(html);
+          document.close();
+        } catch (err){
+          // إذا المستخدم ضغط Stop
+          if (err.name === "AbortError"){
+            setBusy(false);
+            controller = null;
+            return;
+          }
+          // أي خطأ ثاني
+          setBusy(false);
+          alert("صار خطأ أثناء الطلب. جرّب مرة ثانية.");
+          controller = null;
+        }
+      });
+    </script>
+  </body>
+</html>

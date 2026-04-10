@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+
+  <body>
+    <div class="glow"></div>
+
+    <div class="container">
+      <div class="header">
+        <div class="brand">YT Keywords</div>
+        <div class="badge">📊 Results</div>
+      </div>
+
+      <div class="card">
+        <div class="card-inner">
+          <div class="hero">
+            <div>
+              <h1>النتائج</h1>
+              <div class="subtitle">
+                Video ID: <b>{{ video_id }}</b> — Top N: <b>{{ top_n }}</b>
+              </div>
+            </div>
+            <div class="actions" style="margin:0;">
+              <a class="btn secondary" href="/" style="text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">رجوع</a>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>English</th>
+                  <th>Arabic</th>
+                  <th>Frequency</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for row in table %}
+                  <tr>
+                    <td>{{ row.en }}</td>
+                    <td>{{ row.ar }}</td>
+                    <td>{{ row.freq }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="footer-note">إذا بدك Loading كمان بصفحة النتائج بنضيفه.</div>
+    </div>
+  </body>
+</html>
